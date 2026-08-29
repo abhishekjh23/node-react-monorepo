@@ -1,6 +1,5 @@
 import { Request, RequestHandler, Response } from "express";
 import { ZodType } from "zod";
-import { asyncHandler } from "../http/async-handler";
 import { logger } from "../logger";
 
 type Source = "query" | "body" | "params";
@@ -26,14 +25,14 @@ function reject(req: Request, res: Response, source: string, message: string): v
  * typed value to the handler. Rejected input never reaches a service, and
  * unknown keys are stripped rather than forwarded to the database.
  *
- * Wraps the handler in `asyncHandler`, so rejections reach `errorMiddleware`.
+ * A rejected handler is forwarded to `errorMiddleware` by Express itself.
  */
 export function withValidation<T>(
   source: Source,
   schema: ZodType<T>,
   handler: ValidatedHandler<T>,
 ): RequestHandler {
-  return asyncHandler(async (req, res) => {
+  return async (req, res) => {
     const parsed = schema.safeParse(req[source]);
 
     if (!parsed.success) {
@@ -42,7 +41,7 @@ export function withValidation<T>(
     }
 
     await handler(parsed.data, req, res);
-  });
+  };
 }
 
 /** One schema per request part; each key present is validated. */
@@ -65,7 +64,7 @@ export function withValidatedRequest<S extends Schemas>(
 ): RequestHandler {
   const sources = (["params", "query", "body"] as const).filter((s) => schemas[s]);
 
-  return asyncHandler(async (req, res) => {
+  return async (req, res) => {
     const validated = {} as Validated<S>;
 
     for (const source of sources) {
@@ -80,5 +79,5 @@ export function withValidatedRequest<S extends Schemas>(
     }
 
     await handler(validated, req, res);
-  });
+  };
 }

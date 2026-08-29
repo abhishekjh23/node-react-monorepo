@@ -30,12 +30,18 @@ describe("app", () => {
       expect(res.body).toEqual({ status: "ok" });
     });
 
-    it("sets helmet's default CSP, with no inline allowances", async () => {
+    it("sets helmet's default CSP, unwidened", async () => {
       const res = await request(harness.app).get("/api/v1/health").expect(200);
-
       const csp = res.headers["content-security-policy"];
+
       expect(csp).toBeDefined();
-      expect(csp).not.toContain("unsafe-inline");
+      // Scripts stay strict. helmet's own default does allow inline *styles*
+      // (`style-src 'self' https: 'unsafe-inline'`), which is not something
+      // this app widened — the point is that nothing here relaxes the default
+      // to accommodate a docs UI.
+      expect(csp).toContain("script-src 'self'");
+      expect(csp).not.toContain("script-src 'self' 'unsafe-inline'");
+      expect(csp).not.toContain("swagger");
     });
   });
 
@@ -47,17 +53,22 @@ describe("app", () => {
     });
 
     it("rejects a malformed Authorization header", async () => {
-      await request(harness.app)
-        .get("/api/v1/notes")
-        .set({ Authorization: "user-1" })
-        .expect(401);
+      await request(harness.app).get("/api/v1/notes").set({ Authorization: "user-1" }).expect(401);
     });
 
     it("accepts a rejection from a real token verifier", async () => {
-      const strict = createTestApp({ verifyToken: (token) => (token === "good" ? "user-1" : null) });
+      const strict = createTestApp({
+        verifyToken: (token) => (token === "good" ? "user-1" : null),
+      });
 
-      await request(strict.app).get("/api/v1/notes").set({ Authorization: "Bearer bad" }).expect(401);
-      await request(strict.app).get("/api/v1/notes").set({ Authorization: "Bearer good" }).expect(200);
+      await request(strict.app)
+        .get("/api/v1/notes")
+        .set({ Authorization: "Bearer bad" })
+        .expect(401);
+      await request(strict.app)
+        .get("/api/v1/notes")
+        .set({ Authorization: "Bearer good" })
+        .expect(200);
     });
   });
 
@@ -77,13 +88,29 @@ describe("app", () => {
       expect(res.headers[REQUEST_ID_HEADER]).toBe("trace-123");
     });
 
-    it("replaces an unsafe inbound request id", async () => {
+    it("replaces an inbound request id that fails the safe pattern", async () => {
+      const unsafe = "id with spaces; and <angle> brackets";
+
       const res = await request(harness.app)
         .get("/api/v1/health")
-        .set(REQUEST_ID_HEADER, "bad id\nwith newline")
+        .set(REQUEST_ID_HEADER, unsafe)
         .expect(200);
 
-      expect(res.headers[REQUEST_ID_HEADER]).not.toContain("newline");
+      // Rejected and replaced with a generated uuid, so nothing unvetted is
+      // echoed into a response header or a log line.
+      expect(res.headers[REQUEST_ID_HEADER]).not.toBe(unsafe);
+      expect(res.headers[REQUEST_ID_HEADER]).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+      );
+    });
+
+    it("rejects an over-long inbound request id", async () => {
+      const res = await request(harness.app)
+        .get("/api/v1/health")
+        .set(REQUEST_ID_HEADER, "a".repeat(200))
+        .expect(200);
+
+      expect(res.headers[REQUEST_ID_HEADER]).not.toMatch(/^a+$/);
     });
   });
 

@@ -24,7 +24,10 @@ export function NoteForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-xl border border-ink-400/20 p-4">
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-3 rounded-xl border border-ink-400/20 p-4"
+    >
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}

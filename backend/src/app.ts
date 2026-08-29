@@ -49,7 +49,7 @@ export function createApp(deps: AppDependencies, options: AppOptions = {}) {
   app.use("/api/v1/notes", createNotesRouter(deps.notesService));
   app.use("/api/v1/weather", upstreamLimiter, createWeatherRouter(deps.weatherService));
 
-  // Error middleware — catches anything an `asyncHandler` forwards
+  // Error middleware — catches anything a handler rejects with
   app.use(errorMiddleware);
 
   return app;

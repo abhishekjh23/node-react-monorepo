@@ -38,8 +38,10 @@ export const TRUST_CLIENT_STUB: TokenVerifier = (token) => token;
  * Rejects requests without a well-formed `Authorization: Bearer <token>` header,
  * then resolves the token to a user id through `verifyToken`.
  */
-export function createAuthMiddleware(verifyToken: TokenVerifier = TRUST_CLIENT_STUB): RequestHandler {
-  return function auth(req: Request, res: Response, next: NextFunction): void {
+export function createAuthMiddleware(
+  verifyToken: TokenVerifier = TRUST_CLIENT_STUB,
+): RequestHandler {
+  return async function auth(req: Request, res: Response, next: NextFunction): Promise<void> {
     const header = req.headers.authorization;
 
     if (!header) {
@@ -55,17 +57,16 @@ export function createAuthMiddleware(verifyToken: TokenVerifier = TRUST_CLIENT_S
       return;
     }
 
-    Promise.resolve(verifyToken(parts[1]))
-      .then((userId) => {
-        if (!userId) {
-          logger.warn("Rejected bearer token");
-          res.status(401).json({ error: "Invalid or expired token" });
-          return;
-        }
+    // A verifier that throws is forwarded to `errorMiddleware` by Express.
+    const userId = await verifyToken(parts[1]);
 
-        req.userId = userId;
-        next();
-      })
-      .catch(next);
+    if (!userId) {
+      logger.warn("Rejected bearer token");
+      res.status(401).json({ error: "Invalid or expired token" });
+      return;
+    }
+
+    req.userId = userId;
+    next();
   };
 }

@@ -90,7 +90,9 @@ function main() {
     fail(`Nothing to rename — no references to "@${CURRENT_SCOPE}/" found.`);
   }
 
-  console.log(`${c.green}✔${c.reset} Renamed @${CURRENT_SCOPE}/* → @${name}/* in ${changed.length} files:\n`);
+  console.log(
+    `${c.green}✔${c.reset} Renamed @${CURRENT_SCOPE}/* → @${name}/* in ${changed.length} files:\n`,
+  );
   for (const path of changed) {
     console.log(`  ${c.dim}${path}${c.reset}`);
   }

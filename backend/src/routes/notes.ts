@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { NotesService } from "../services/notes";
-import { asyncHandler } from "../http/async-handler";
 import { sendResult } from "../http/send-result";
 import { withValidatedRequest, withValidation } from "../validation/validate";
 import { createNoteSchema, noteIdParamSchema, updateNoteSchema } from "../validation/schemas";
@@ -10,13 +9,10 @@ export function createNotesRouter(notesService: NotesService): Router {
   const router = Router();
 
   // GET /api/v1/notes — every note belonging to the authenticated user
-  router.get(
-    "/",
-    asyncHandler(async (req, res) => {
-      logger.info("GET /api/v1/notes", { userId: req.userId });
-      sendResult(res, await notesService.listNotes(req.userId!));
-    }),
-  );
+  router.get("/", async (req, res) => {
+    logger.info("GET /api/v1/notes", { userId: req.userId });
+    sendResult(res, await notesService.listNotes(req.userId!));
+  });
 
   // POST /api/v1/notes — create a note
   router.post(

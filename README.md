@@ -31,10 +31,10 @@ pnpm run setup     # checks prerequisites, writes .env files, installs, builds i
 docker compose up
 ```
 
-| Service  | URL                     |
-| -------- | ----------------------- |
-| Frontend | http://localhost:8080   |
-| Backend  | http://localhost:3000   |
+| Service  | URL                   |
+| -------- | --------------------- |
+| Frontend | http://localhost:8080 |
+| Backend  | http://localhost:3000 |
 
 Or for local development against a containerised database:
 
@@ -53,10 +53,10 @@ pnpm rename acme     # @app/* → @acme/* across manifests, imports, Dockerfiles
 
 Then delete what you do not need. The two example slices are self-contained:
 
-| Remove                     | Files                                                              |
-| -------------------------- | ------------------------------------------------------------------ |
+| Remove                     | Files                                                                                                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | The notes CRUD example     | `backend/src/{routes,services,repositories}/notes*`, `frontend/src/{api,hooks}/notes*`, `frontend/src/components/Note*`, the `Note` model |
-| The upstream proxy example | `backend/src/{routes,services}/weather*`, `frontend/src/{api,hooks}/weather*`, `WeatherPanel.tsx` |
+| The upstream proxy example | `backend/src/{routes,services}/weather*`, `frontend/src/{api,hooks}/weather*`, `WeatherPanel.tsx`                                         |
 
 What is left is the architecture below.
 
@@ -139,14 +139,14 @@ inline scripts or styles and the default CSP stands unmodified.
 
 All routes require `Authorization: Bearer <token>` except health.
 
-| Method   | Path                    | Notes                                  |
-| -------- | ----------------------- | -------------------------------------- |
-| `GET`    | `/api/v1/health`        | No auth                                |
-| `GET`    | `/api/v1/notes`         | The caller's notes, newest first       |
-| `POST`   | `/api/v1/notes`         | `{ title, body }` → 201                |
-| `PATCH`  | `/api/v1/notes/:id`     | `{ title?, body? }`, at least one      |
-| `DELETE` | `/api/v1/notes/:id`     |                                        |
-| `GET`    | `/api/v1/weather`       | `?latitude=&longitude=`, rate limited  |
+| Method   | Path                | Notes                                 |
+| -------- | ------------------- | ------------------------------------- |
+| `GET`    | `/api/v1/health`    | No auth                               |
+| `GET`    | `/api/v1/notes`     | The caller's notes, newest first      |
+| `POST`   | `/api/v1/notes`     | `{ title, body }` → 201               |
+| `PATCH`  | `/api/v1/notes/:id` | `{ title?, body? }`, at least one     |
+| `DELETE` | `/api/v1/notes/:id` |                                       |
+| `GET`    | `/api/v1/weather`   | `?latitude=&longitude=`, rate limited |
 
 ## Tests
 
@@ -162,14 +162,14 @@ cheap to drive every branch of the error taxonomies — including the misconfigu
 
 ## Scripts
 
-| Command              | Does                                       |
-| -------------------- | ------------------------------------------ |
+| Command              | Does                                        |
+| -------------------- | ------------------------------------------- |
 | `pnpm run setup`     | Prerequisites, `.env` files, install, build |
-| `pnpm rename <name>` | Rebrand the `@app/*` scope                 |
-| `pnpm test`          | All workspace tests                        |
-| `pnpm typecheck`     | All workspaces in parallel                 |
-| `pnpm format`        | Prettier over the repo                     |
-| `pnpm docker:up`     | `docker compose up -d`                     |
+| `pnpm rename <name>` | Rebrand the `@app/*` scope                  |
+| `pnpm test`          | All workspace tests                         |
+| `pnpm typecheck`     | All workspaces in parallel                  |
+| `pnpm format`        | Prettier over the repo                      |
+| `pnpm docker:up`     | `docker compose up -d`                      |
 
 ## Dependencies and supply chain
 
@@ -185,7 +185,7 @@ cheap to drive every branch of the error taxonomies — including the misconfigu
 - **Lockfile-only resolution** (`prefer-frozen-lockfile`) and a **staleness check before any
   script** (`verify-deps-before-run`).
 
-Note one thing that is *not* in `allowBuilds`: `@tailwindcss/oxide`, Tailwind v4's native engine.
+Note one thing that is _not_ in `allowBuilds`: `@tailwindcss/oxide`, Tailwind v4's native engine.
 It ships its binary as os/cpu-gated optional dependencies and runs no install script, so it needs
 no exception.
 
