@@ -1,5 +1,6 @@
 import { Note } from "@app/shared";
 import { randomUUID } from "node:crypto";
+import { HttpClient, HttpRequest } from "../http/client";
 import { NotesRepository, NewNote, NotePatch } from "../repositories/notes";
 import { RepositoryError, RepositoryErrorKind } from "../repositories/errors";
 
@@ -85,4 +86,34 @@ export function aNote(overrides: Partial<Note> = {}): Note {
     updatedAt: now,
     ...overrides,
   };
+}
+
+/** Records outgoing requests and replays queued responses. */
+export class FakeHttpClient implements HttpClient {
+  public readonly requests: HttpRequest[] = [];
+  private responses: Array<unknown | Error> = [];
+
+  public queue(response: unknown): this {
+    this.responses.push(response);
+    return this;
+  }
+
+  public queueError(error: Error): this {
+    this.responses.push(error);
+    return this;
+  }
+
+  public async request<T>(request: HttpRequest): Promise<T> {
+    this.requests.push(request);
+    const next = this.responses.shift();
+
+    if (next === undefined) {
+      throw new Error(`FakeHttpClient: no queued response for ${request.method} ${request.url}`);
+    }
+    if (next instanceof Error) {
+      throw next;
+    }
+
+    return next as T;
+  }
 }
