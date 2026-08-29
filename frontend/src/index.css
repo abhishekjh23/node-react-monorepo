@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/**
+ * Design tokens. Tailwind v4 reads its theme from CSS, so this block is the one
+ * place a project rebrands — every `bg-brand-500` or `text-ink-600` in the app
+ * resolves from here.
+ */
+@theme {
+  --color-brand-50: oklch(0.97 0.02 250);
+  --color-brand-100: oklch(0.93 0.04 250);
+  --color-brand-500: oklch(0.62 0.16 250);
+  --color-brand-600: oklch(0.55 0.16 250);
+  --color-brand-700: oklch(0.48 0.15 250);
+
+  --color-ink-400: oklch(0.65 0.01 250);
+  --color-ink-600: oklch(0.48 0.01 250);
+  --color-ink-900: oklch(0.24 0.02 250);
+
+  --color-danger-100: oklch(0.94 0.04 25);
+  --color-danger-600: oklch(0.55 0.19 25);
+}
+
+/* The viewer's theme is respected by default; tokens above stay light-first. */
+@layer base {
+  body {
+    @apply bg-white text-ink-900 antialiased;
+  }
+}
