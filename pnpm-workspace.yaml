@@ -1,0 +1,36 @@
+packages:
+  - packages/*
+  - backend
+  - frontend
+
+# ---------------------------------------------------------------------------
+# Supply-chain hardening
+# ---------------------------------------------------------------------------
+
+# Refuse any version published less than 7 days ago. Most malicious releases
+# (typosquats, hijacked maintainer accounts) are caught and unpublished within
+# hours, so a cooldown blocks that window without holding the project back.
+minimumReleaseAge: 10080
+
+# pnpm blocks dependency install scripts by default; a package runs code at
+# install time only if it is listed true here. Every entry is a deliberate
+# decision, and a new dependency that wants a build script fails the install
+# until someone adds it.
+#
+# Note what is *not* here: Tailwind's native engine, @tailwindcss/oxide, ships
+# its binary as os/cpu-gated optional dependencies and runs no install script,
+# so it needs no entry.
+allowBuilds:
+  "@prisma/client": true # generates the typed client
+  "@prisma/engines": true # fetches the query engine binary
+  prisma: true # CLI preinstall check
+  esbuild: true # fetches its platform binary; Vite will not build without it
+
+# Transitive pins we have to correct ourselves. Every entry needs a reason and
+# should be dropped as soon as upstream moves.
+overrides:
+  # @prisma/config pins deepmerge-ts 7.1.5 exactly, and still does so on the
+  # latest Prisma 7 — so no Prisma upgrade clears GHSA stack-exhaustion in
+  # deepmerge-ts <8. Forced to 8.0.1 (not 8.0.2, which is younger than the
+  # minimumReleaseAge cooldown above).
+  deepmerge-ts: 8.0.1
