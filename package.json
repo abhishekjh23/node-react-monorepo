@@ -1,0 +1,24 @@
+{
+  "name": "node-react-monorepo",
+  "license": "MIT",
+  "private": true,
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=11"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "rename": "node scripts/rename.mjs",
+    "test": "pnpm --recursive run test",
+    "typecheck": "pnpm --recursive --parallel run typecheck",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:build": "docker compose build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.9.6"
+  }
+}
