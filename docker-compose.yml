@@ -1,4 +1,4 @@
-services:
+ services:
   db:
     image: postgres:17-alpine
     environment:
@@ -16,14 +16,12 @@ services:
       - app
 
   backend:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
+    image: node-react-monorepo-backend:optimized
     ports:
       - "3000:3000"
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@db:5432/${POSTGRES_DB:-app}
-      ALLOWED_CORS_URLS: http://localhost:5173,http://localhost:8080
+      ALLOWED_CORS_URLS: http://localhost:5173,http://localhost:8080,http://localhost:8081
     depends_on:
       db:
         condition: service_healthy
@@ -42,16 +40,16 @@ services:
       args:
         VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://localhost:3000}
     ports:
-      - "8080:80"
+      - "8081:80"
     depends_on:
       backend:
         condition: service_healthy
     networks:
       - app
 
-volumes:
+ volumes:
   pgdata:
 
-networks:
+ networks:
   app:
     driver: bridge

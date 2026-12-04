@@ -192,3 +192,25 @@ no exception.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+## Docker Image Optimization
+
+Optimized the backend Docker image using a multi-stage build.
+
+### Results
+
+| Metric | Original | Optimized |
+|---|---:|---:|
+| Docker disk usage | 1.38 GB | 639 MB |
+| Content size | 328 MB | 158 MB |
+
+- Reduced Docker disk usage by approximately 53.7%.
+- Separated build-time and runtime dependencies.
+- Preserved Prisma Client generation and database migrations.
+- Verified backend startup, database connectivity, and health checks.
+
+### Validation
+
+- Docker Compose deployment successful.
+- PostgreSQL connection successful.
+- Backend health endpoint: `/api/v1/health`
+- Health response: `{"status":"ok"}`
