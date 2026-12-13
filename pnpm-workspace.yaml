@@ -28,9 +28,14 @@ allowBuilds:
 
 # Transitive pins we have to correct ourselves. Every entry needs a reason and
 # should be dropped as soon as upstream moves.
-overrides:
+
   # @prisma/config pins deepmerge-ts 7.1.5 exactly, and still does so on the
   # latest Prisma 7 — so no Prisma upgrade clears GHSA stack-exhaustion in
   # deepmerge-ts <8. Forced to 8.0.1 (not 8.0.2, which is younger than the
   # minimumReleaseAge cooldown above).
+overrides:
   deepmerge-ts: 8.0.1
+  body-parser: 2.4.0
+  proxy-addr: 2.0.8
+  effect: 3.22.1
+  qs: 6.16.1  
