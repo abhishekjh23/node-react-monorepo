@@ -54,5 +54,12 @@ pipeline {
                 '''
             }
         }
+        stage('Docker Image Build') {
+            steps {
+                bat '''
+                    wsl.exe -d Ubuntu-24.04 -u abhishekjh23 -- env HOME=/home/abhishekjh23 PATH=/home/abhishekjh23/.local/share/fnm/node-versions/v22.23.5/installation/bin:/usr/local/bin:/usr/bin:/bin bash -c "cd /mnt/c/JenkinsAgent/workspace/BingeBox-CI-CD && docker build -f backend/Dockerfile -t bingebox-backend:ci . && docker build -f frontend/Dockerfile -t bingebox-frontend:ci ."
+                '''
+            }
+        }
     }
 }
