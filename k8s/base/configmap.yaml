@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bingebox-config
+  namespace: bingebox
+data:
+  PORT: "3000"
+  UPSTREAM_RATE_LIMIT_PER_MINUTE: "60"
+  ALLOWED_CORS_URLS: "http://localhost:8080"

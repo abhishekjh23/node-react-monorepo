@@ -1,10 +1,5 @@
-import { Routes, Route } from "react-router-dom";
-import NotesPage from "./pages/notes";
+import BingeBox from "./pages/bingebox";
 
 export default function App() {
-  return (
-    <Routes>
-      <Route path="/" element={<NotesPage />} />
-    </Routes>
-  );
+  return <BingeBox />;
 }
